@@ -1,0 +1,88 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function loggato() { return request.auth != null; }
+    function membro(gid) {
+      return loggato() &&
+        request.auth.uid in get(/databases/$(database)/documents/gruppi/$(gid)).data.membri;
+    }
+    // La chiave della settimana è l'istante di sblocco (sabato 16:00) in secondi
+    function sbloccoTs(s) { return timestamp.value(int(s) * 1000); }
+    function percorsoPrivato(gid, sblocco, idx) {
+      return /databases/$(database)/documents/utenti/$(request.auth.uid)/mie/$(gid + '_' + sblocco + '_' + string(idx));
+    }
+    function rispostaValida(d) {
+      return d.keys().hasOnly(['testo', 'link', 'idx', 'anonimo', 'autore', 'spunto'])
+        && d.keys().hasAll(['testo', 'idx', 'anonimo', 'spunto'])
+        && d.testo is string && d.testo.size() >= 1 && d.testo.size() <= 1000
+        && (!('link' in d) || (d.link is string && d.link.size() <= 300 && d.link.matches('https?://.+')))
+        && d.idx is int && d.idx >= 0 && d.idx <= 2
+        && d.spunto is string && d.spunto.size() <= 200
+        && d.anonimo is bool
+        // Anonima: nessun autore salvato. Non anonima: l'autore deve essere chi scrive.
+        && ((d.anonimo == true && !('autore' in d)) || (d.anonimo == false && d.autore == request.auth.uid));
+    }
+
+    // ---------- Profili: leggibili uno alla volta, non elencabili ----------
+    match /profili/{uid} {
+      allow get: if loggato();
+      allow list: if false;
+      allow create, update: if loggato() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nome', 'emoji', 'bio'])
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() >= 1 && request.resource.data.nome.size() <= 30
+        && request.resource.data.emoji is string && request.resource.data.emoji.size() <= 16
+        && request.resource.data.bio is string && request.resource.data.bio.size() <= 150;
+      allow delete: if false;
+    }
+
+    // ---------- Gruppi ----------
+    match /gruppi/{gid} {
+      allow read: if loggato() && request.auth.uid in resource.data.membri;
+      allow create: if loggato()
+        && request.resource.data.keys().hasOnly(['nome', 'creatore', 'membri'])
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() >= 1 && request.resource.data.nome.size() <= 40
+        && request.resource.data.creatore == request.auth.uid
+        && request.resource.data.membri == [request.auth.uid];
+      // Si può solo entrare (aggiungere se stessi) o uscire (togliere se stessi)
+      allow update: if loggato()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['membri'])
+        && (
+          (!(request.auth.uid in resource.data.membri)
+            && resource.data.membri.size() < 50
+            && request.resource.data.membri.size() == resource.data.membri.size() + 1
+            && request.resource.data.membri.toSet() == resource.data.membri.toSet().union([request.auth.uid].toSet()))
+          ||
+          ((request.auth.uid in resource.data.membri)
+            && request.resource.data.membri.size() == resource.data.membri.size() - 1
+            && request.resource.data.membri.toSet() == resource.data.membri.toSet().difference([request.auth.uid].toSet()))
+        );
+      allow delete: if false;
+
+      // ---------- Risposte della settimana ----------
+      match /settimane/{sblocco}/risposte/{rid} {
+        // Il recap è leggibile SOLO dai membri e SOLO dopo sabato alle 16:00
+        allow read: if membro(gid) && request.time >= sbloccoTs(sblocco);
+        allow create: if membro(gid)
+          && request.time < sbloccoTs(sblocco)
+          && sbloccoTs(sblocco) < request.time + duration.value(8, 'd')
+          && rispostaValida(request.resource.data)
+          // Una sola risposta per spunto: va scritta insieme alla copia privata, che non può esistere già
+          && !exists(percorsoPrivato(gid, sblocco, request.resource.data.idx))
+          && getAfter(percorsoPrivato(gid, sblocco, request.resource.data.idx)).data.rid == rid;
+        allow update, delete: if false;
+      }
+    }
+
+    // ---------- Copie private delle mie risposte (solo io le vedo) ----------
+    match /utenti/{uid}/mie/{chiave} {
+      allow read: if loggato() && request.auth.uid == uid;
+      allow create: if loggato() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['rid', 'testo', 'link', 'idx', 'gid', 'sblocco', 'spunto', 'anonimo'])
+        && request.resource.data.testo is string && request.resource.data.testo.size() <= 1000;
+      allow update, delete: if false;
+    }
+  }
+}

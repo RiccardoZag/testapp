@@ -3,35 +3,100 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>La mia PWA</title>
-
-  <!-- Manifest PWA -->
+  <title>Spunti</title>
   <link rel="manifest" href="manifest.json">
-
-  <!-- Impostazioni specifiche per iPhone (Safari) -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="MiaApp">
+  <meta name="apple-mobile-web-app-title" content="Spunti">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
-  <meta name="theme-color" content="#1e3a8a">
-
+  <meta name="theme-color" content="#4c1d95">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>📝 Le mie cose da fare</h1>
-  </header>
+  <header><h1>💬 Spunti</h1></header>
 
   <main>
-    <form id="form">
-      <input id="input" type="text" placeholder="Scrivi qualcosa..." autocomplete="off" required>
-      <button type="submit">Aggiungi</button>
-    </form>
-    <ul id="lista"></ul>
-    <p id="vuoto">Nessun elemento. Aggiungine uno!</p>
+    <!-- CARICAMENTO -->
+    <section id="v-caricamento"><p class="vuoto">Caricamento...</p></section>
+
+    <!-- LOGIN / REGISTRAZIONE -->
+    <section id="v-login" hidden>
+      <h2>Benvenuto!</h2>
+      <p class="info">Ogni settimana ricevi qualche spunto, rispondi, e sabato alle 16:00 si sblocca il recap con le risposte di tutto il gruppo.</p>
+      <form id="f-login" class="colonna">
+        <label>Email <input id="l-email" type="email" autocomplete="email" required></label>
+        <label>Password <input id="l-pw" type="password" autocomplete="current-password" minlength="6" required></label>
+        <button type="submit">Entra</button>
+        <button type="button" id="b-registrati" class="secondario">Registrati</button>
+        <button type="button" id="b-reset" class="testo-btn">Password dimenticata?</button>
+        <p id="l-avviso" class="avviso" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <!-- PROFILO -->
+    <section id="v-profilo" hidden>
+      <h2 id="p-titolo">Il tuo profilo</h2>
+      <form id="f-profilo" class="colonna">
+        <label>Nome <input id="p-nome" type="text" maxlength="30" required></label>
+        <label>Avatar
+          <select id="p-emoji">
+            <option>🙂</option><option>😎</option><option>🤓</option><option>😺</option>
+            <option>🐶</option><option>🦊</option><option>🐼</option><option>🐸</option>
+            <option>🌻</option><option>🔥</option><option>⚡</option><option>🎸</option>
+            <option>⚽</option><option>🏎️</option><option>🚀</option><option>🍕</option>
+          </select>
+        </label>
+        <label>Bio (facoltativa) <textarea id="p-bio" maxlength="150" rows="3"></textarea></label>
+        <button type="submit">Salva</button>
+        <button type="button" id="b-p-annulla" class="secondario">Annulla</button>
+        <p id="p-avviso" class="avviso" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <!-- HOME: I MIEI GRUPPI -->
+    <section id="v-home" hidden>
+      <div class="riga">
+        <h2 id="h-ciao"></h2>
+        <button type="button" id="b-modifica-profilo" class="testo-btn">Profilo</button>
+        <button type="button" id="b-esci" class="testo-btn">Esci</button>
+      </div>
+      <p id="h-avviso" class="avviso" aria-live="polite"></p>
+      <h3>I miei gruppi</h3>
+      <ul id="h-gruppi" class="lista"></ul>
+
+      <h3>Crea un gruppo</h3>
+      <form id="f-nuovo" class="riga-form">
+        <input id="n-nome" type="text" maxlength="40" placeholder="Nome del gruppo (es. Amici di Torino)" required>
+        <button type="submit">Crea</button>
+      </form>
+
+      <h3>Entra con un invito</h3>
+      <form id="f-unisciti" class="riga-form">
+        <input id="u-codice" type="text" placeholder="Incolla link o codice" required>
+        <button type="submit">Entra</button>
+      </form>
+    </section>
+
+    <!-- GRUPPO -->
+    <section id="v-gruppo" hidden>
+      <div class="riga">
+        <button type="button" id="b-indietro" class="testo-btn">← Gruppi</button>
+        <h2 id="g-nome"></h2>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button type="button" class="tab" role="tab" data-scheda="settimana">Settimana</button>
+        <button type="button" class="tab" role="tab" data-scheda="recap">Recap</button>
+        <button type="button" class="tab" role="tab" data-scheda="membri">Membri</button>
+        <button type="button" class="tab" role="tab" data-scheda="invita">Invita</button>
+      </nav>
+      <div id="s-settimana"></div>
+      <div id="s-recap" hidden></div>
+      <div id="s-membri" hidden></div>
+      <div id="s-invita" hidden></div>
+    </section>
   </main>
 
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

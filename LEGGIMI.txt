@@ -1,11 +1,37 @@
-COME PROVARE E INSTALLARE LA PWA SU IPHONE
-==========================================
-1) Prova sul PC: apri la cartella in VS Code, installa l'estensione "Live Server",
-   tasto destro su index.html -> "Open with Live Server".
-2) Pubblica gratis su GitHub Pages:
-   - crea un repository su github.com e carica TUTTI i file (anche la cartella icons)
-   - Settings -> Pages -> Source: "Deploy from a branch" -> branch "main", cartella "/ (root)" -> Save
-   - dopo 1-2 minuti avrai un link tipo https://tuonome.github.io/nome-repo/
-3) Sull'iPhone: apri il link con SAFARI -> tasto Condividi -> "Aggiungi alla schermata Home".
-4) Manda lo stesso link ai tuoi amici: fanno lo stesso passaggio.
-Nota: ogni telefono ha i suoi dati (salvati in locale), non sono condivisi tra amici.
+SPUNTI - FASE 1: COME METTERLA ONLINE
+=====================================
+
+A) FIREBASE (una volta sola)
+1. console.firebase.google.com -> crea un nuovo progetto (Google Analytics non serve).
+2. Build -> Authentication -> Inizia -> Metodo di accesso -> abilita "Email/password".
+3. Build -> Firestore Database -> Crea database -> posizione europea (es. europe-west)
+   -> modalita' produzione.
+4. Firestore -> scheda "Regole": incolla TUTTO firestore.rules -> Pubblica.
+5. Impostazioni progetto (ingranaggio) -> Le tue app -> icona </> (Web) -> registra l'app
+   -> copia i valori di firebaseConfig dentro firebase-config.js.
+6. Authentication -> Impostazioni -> Domini autorizzati -> aggiungi tuonome.github.io
+
+B) GITHUB PAGES
+7. Carica tutti i file (anche la cartella icons) nella radice del repository.
+8. Settings -> Pages -> branch main, cartella /(root) -> Save.
+
+C) PROVA
+9. Apri il link con Safari sull'iPhone -> Registrati -> crea il profilo -> crea un gruppo.
+10. Scheda "Invita" -> condividi il link con gli amici. Loro lo aprono in Safari, si
+    registrano ed entrano nel gruppo. POI fanno "Aggiungi alla schermata Home".
+    (Se installano prima l'app, possono incollare il link nella casella "Entra con un invito".)
+
+COME FUNZIONA
+- Settimana: da sabato 16:00 a sabato 16:00 (ora italiana, ora legale gestita).
+- Ogni settimana: 2 spunti normali + 1 anonimo, scelti in automatico da spunti.js.
+  Gruppi diversi ricevono spunti diversi. Puoi aggiungere spunti alle liste quando vuoi.
+- Le risposte non si possono modificare dopo l'invio.
+- Il recap si sblocca sabato alle 16:00: lo impone il database, non solo l'app.
+
+LIMITI DA SAPERE
+- Anonimato: gli altri membri NON possono sapere chi ha scritto una risposta anonima.
+  Tu, come proprietario del progetto Firebase, dalla console potresti risalirci
+  (tramite le copie private). Dillo ai tuoi amici per trasparenza.
+- Chi entra in un gruppo vede anche i recap delle settimane precedenti (ultime 8).
+- Foto profilo e foto nelle risposte: fase successiva (serve Firebase Storage).
+- Dopo ogni modifica, cambia la versione in sw.js (spunti-v1 -> spunti-v2).
