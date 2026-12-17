@@ -1,0 +1,42 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #f1f5f9;
+  color: #0f172a;
+  /* Spazio per notch e barra home dell'iPhone */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+           env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+header { background: #1e3a8a; color: white; padding: 20px 16px; }
+header h1 { font-size: 1.4rem; }
+
+main { padding: 16px; max-width: 600px; margin: 0 auto; }
+
+form { display: flex; gap: 8px; margin-bottom: 16px; }
+input {
+  flex: 1; padding: 12px; font-size: 16px; /* 16px evita lo zoom automatico su iPhone */
+  border: 1px solid #cbd5e1; border-radius: 10px;
+}
+button {
+  padding: 12px 16px; font-size: 16px; border: none; border-radius: 10px;
+  background: #2563eb; color: white; font-weight: 600;
+}
+
+ul { list-style: none; }
+li {
+  display: flex; align-items: center; gap: 10px;
+  background: white; padding: 12px; border-radius: 10px; margin-bottom: 8px;
+}
+li span { flex: 1; }
+li.fatto span { text-decoration: line-through; color: #94a3b8; }
+li .elimina { background: #ef4444; padding: 6px 10px; }
+
+#vuoto { text-align: center; color: #64748b; margin-top: 24px; }
+
+@media (prefers-color-scheme: dark) {
+  body { background: #0f172a; color: #e2e8f0; }
+  li { background: #1e293b; }
+  input { background: #1e293b; color: #e2e8f0; border-color: #334155; }
+}

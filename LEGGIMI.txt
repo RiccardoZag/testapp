@@ -1,0 +1,11 @@
+COME PROVARE E INSTALLARE LA PWA SU IPHONE
+==========================================
+1) Prova sul PC: apri la cartella in VS Code, installa l'estensione "Live Server",
+   tasto destro su index.html -> "Open with Live Server".
+2) Pubblica gratis su GitHub Pages:
+   - crea un repository su github.com e carica TUTTI i file (anche la cartella icons)
+   - Settings -> Pages -> Source: "Deploy from a branch" -> branch "main", cartella "/ (root)" -> Save
+   - dopo 1-2 minuti avrai un link tipo https://tuonome.github.io/nome-repo/
+3) Sull'iPhone: apri il link con SAFARI -> tasto Condividi -> "Aggiungi alla schermata Home".
+4) Manda lo stesso link ai tuoi amici: fanno lo stesso passaggio.
+Nota: ogni telefono ha i suoi dati (salvati in locale), non sono condivisi tra amici.
